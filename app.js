@@ -1,6 +1,8 @@
 if(process.env.NODE_ENV != "production") {
     require("dotenv").config();
 }
+console.log("Loaded SECRET =", process.env.SECRET);
+console.log("Loaded DB URL =", process.env.ATLASDB_URL);3
 
 const express = require("express");
 const app = express();
@@ -42,28 +44,29 @@ app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
 const store = MongoStore.create({
-    mongoUrl: dbUrl,
-    crypto: {
-        secret: process.env.SECRET,
-    },
-    touchAfter: 24 * 3600,
+  mongoUrl: dbUrl,
+  collectionName: "sessions",
+  mongoOptions: {
+    dbName: "test", // force correct DB name
+  },
 });
 
-store.on("error", () => {
+
+store.on("error", (err) => {
     console.log("ERROR IN MONGO SESSION STORE", err);
 });
 
 const sessionOptions = {
-    store,
-    secret: process.env.SECRET,
-    resave: false,
-    saveUninitialized: true,
-    cookie: {
-        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-        httpOnly: true,
-    },
+  store,
+  secret: process.env.SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
+  },
 };
+
 
 app.use(session(sessionOptions));
 app.use(flash());
@@ -96,10 +99,17 @@ app.use((req, res, next) => {
 });
 
 app.use((err, req, res, next) => {
-    let {statusCode=500, message="something went wrong"} = err;
-    //res.status(statusCode).send(message);
-    res.status(statusCode).render("error.ejs", {message});
+    if (res.headersSent) {
+        // Prevent double response crash
+        return next(err);
+    }
+
+    const statusCode = err.statusCode || 500;
+    const message = err.message || "Something went wrong";
+
+    res.status(statusCode).render("error.ejs", { message });
 });
+
     
 app.listen(8080, ()=> {
     console.log("server is listening on port 8080")

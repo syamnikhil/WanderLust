@@ -20,14 +20,27 @@ module.exports.saveRedirectUrl = (req, res, next) => {
 }
 
 module.exports.isOwner = async (req, res, next) =>  {
-    let {id} = req.params;
-    let listing = await Listing.findById(id);
-    if(!listing.owner._id.equals(res.locals.currUser._id)) {
+    const { id } = req.params;
+    const listing = await Listing.findById(id);
+
+    if (!listing) {
+        req.flash("error", "Listing not found!");
+        return res.redirect("/listings");
+    }
+
+    // If populated owner is array → use [0]
+    const ownerId = Array.isArray(listing.owner)
+        ? listing.owner[0]._id
+        : listing.owner;
+
+    if (!ownerId.equals(req.user._id)) {
         req.flash("error", "You are not the owner of this listing");
         return res.redirect(`/listings/${id}`);
     }
+
     next();
-}
+};
+
 
 module.exports.isReviewAuthor = async (req, res, next) =>  {
     let {id, reviewId} = req.params;
@@ -41,21 +54,20 @@ module.exports.isReviewAuthor = async (req, res, next) =>  {
 
 module.exports.validateListing = (req, res, next) => {
     const { error } = listingSchema.validate(req.body);
-    if(error) {
-        let errMsg = error.details.map((el) => el.message).join(",");
-        throw new ExpressError(400, error);
-    } else {
-        next();
-    }
+    if (error) {
+        const msg = error.details.map(el => el.message).join(",");
+        throw new ExpressError(400, msg);   // FIXED
+    } 
+    next();
 }
+
 
 
 module.exports.validateReview = (req, res, next) => {
     const { error } = reviewSchema.validate(req.body);
-    if(error) {
-        let errMsg = error.details.map((el) => el.message).join(",");
-        throw new ExpressError(400, error);
-    } else {
-        next();
+    if (error) {
+        const msg = error.details.map(el => el.message).join(",");
+        throw new ExpressError(400, msg);
     }
+    next();
 }
