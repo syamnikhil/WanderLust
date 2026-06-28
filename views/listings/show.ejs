@@ -1,36 +1,159 @@
 <% layout("/layouts/boilerplate") %>
 <body>
-    <div class="row">
-        <div class="col-8 offset-3 mt-3">
-            <h3><%=listing.title%></h3>
+<div class="show-page">
+    <div class="listing-container">
+        <!-- IMAGE SECTION -->
+        <div class="image-section">
+            <img 
+                src="<%= listing.image.url %>" 
+                class="listing-image"
+                alt="listing_image"
+            >
         </div>
-        <div class="card col-6 offset-3 show-card listing-card">
-            <img src="<%=listing.image.url%>" class="card-img-top show-img" alt="listing_image">
-            <div class="card-body">
-                <p class="card-text">Owned by <i><%= listing.owner.username %> </i> </p>
-                <p class="card-text"><%=listing.description%></p> <br>
-                <p class="card-text">&#8377; <%=listing.price.toLocaleString("en-IN")%></p> <br>
-                <p class="card-text"><%=listing.location%></p> <br>
-                <p class="card-text"><%=listing.country%></p>     
+
+        <!-- CONTENT SECTION -->
+        <div class="content-section">
+            <!-- TITLE -->
+            <h1 class="listing-title"><%= listing.title %></h1>
+            <!-- OWNER -->
+            <div class="owner-box">
+                <i class="fa-solid fa-user"></i>
+                Owned by
+                <span><%= listing.owner ? listing.owner.username : "Deleted User" %></span>
             </div>
+            <!-- PRICE -->
+            <div class="price-box">₹ <%= listing.price.toLocaleString("en-IN") %></div>
+            <!-- DESCRIPTION -->
+            <p class="listing-description"><%= listing.description %></p>
+            <!-- LOCATION -->
+            <div class="location-box">
+                <i class="fa-solid fa-location-dot"></i>
+                <%= listing.location %>,
+                <%= listing.country %>
+            </div>
+            
+            <div class="booking-box">
+                <h3>Book This Stay</h3>
+                <form action="/listings/<%= listing._id %>/book" method="POST">
+                    <div class="booking-input">
+                        <label>Check In</label>
+                        <input type="date" name="checkIn" required>
+                    </div>
+                    <div class="booking-input">
+                        <label>Check Out</label>
+                        <input type="date" name="checkOut" required>
+                    </div>
+                    <div class="booking-input">
+                        <label>Guests</label>
+                        <input type="number" name="guests" min="1" value="1" required>
+                    </div>
+                    <button type="button" id="payBtn" class="book-btn">Pay & Reserve</button>
+                </form>
+            </div>
+
+            <script>
+                const listingPrice = Number("<%= listing.price %>");
+                document.getElementById("payBtn").addEventListener("click", async () => { 
+                    const amount = listingPrice;
+                    const response = await fetch("/create-order", {
+                        method: "POST", 
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({ amount })
+                    });
+                    const order = await response.json();
+                    const options = {
+                        key: "<%= razorpayKey %>",
+                        amount: order.amount,
+                        currency: order.currency,
+                        order_id: order.id,
+                        name: "WanderLust",
+                        description: "Property Booking",
+                        handler: function(response){
+                            alert("Payment Successful");
+                            document.querySelector("form")
+                                    .submit();
+                        }
+                    };
+                    const rzp = new Razorpay(options);
+                    rzp.open();
+                });
+
+            </script>
+
+            <div class="availability-card mt-4">
+                <h4>Availability Calendar</h4>
+                <div id="availabilityCalendar"></div>
+
+                <div class="mt-3">
+                    <span class="badge bg-success">Available</span>
+                    <span class="badge bg-danger">Booked</span>
+                </div>
+            </div>
+
+            <script>
+            document.addEventListener("DOMContentLoaded", () => {
+
+                const bookedDates = <%- JSON.stringify(
+                    bookings.map(booking => ({
+                        from: booking.checkIn.toLocaleDateString("en-CA"),
+                        to: booking.checkOut.toLocaleDateString("en-CA")
+                    }))
+                ) %>;
+
+                flatpickr("#availabilityCalendar", {
+                    inline: true,
+                    minDate: "today",
+
+                    onDayCreate: function(dObj, dStr, fp, dayElem) {
+                        const currentDate = dayElem.dateObj.toLocaleDateString("en-CA");
+                        let isBooked = false;
+                    
+                        bookedDates.forEach(range => {
+                            if(currentDate >= range.from &&
+                            currentDate <= range.to) {
+                                isBooked = true;
+                            }
+                        });
+                    
+                        if(isBooked){
+                            dayElem.classList.add("booked-day");
+                        } else {
+                            dayElem.classList.add("available-day");
+                        }
+                    }
+                });
+            });
+            </script>
+
+            <!-- ACTION BUTTONS -->
+            <% if (
+                currUser &&
+                listing.owner &&
+                listing.owner._id &&
+                listing.owner._id.equals(currUser._id)
+            ) { %>
+            <div class="action-buttons">
+                <a href="/listings/<%= listing._id %>/edit" class="edit-btn">Edit</a>
+                <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+                    <button class="delete-btn">Delete</button>
+                </form>
+            </div>
+            <% } %>
         </div>
-        <br>
     </div>
-    
-    <% if (currUser && listing.owner && listing.owner._id && listing.owner._id.equals(currUser._id)) { %>
-    <div class="btns">
-            <a href="/listings/<%=listing._id%>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
-            <form method="post" action="/listings/<%=listing._id%>?_method=DELETE"> 
-                <button class="btn btn-dark offset-5">Delete</button>
-            </form>
-    </div>
-    <% } %>
-    <div class="col-8 offset-3 mt-3 mb-3">
+
+    <!-- REVIEW SECTION -->
+    <div class="review-section">
         <hr>
         <% if(currUser) { %>
-        <h4>Leave a Review</h4>
-        <form action="/listings/<%= listing.id %>/reviews" method="post" novalidate class="needs-validation">
-            <div class="mb-3 mt-3">
+        <h3 class="review-heading">Leave a Review</h3>
+        <form 
+            action="/listings/<%= listing.id %>/reviews"
+            method="POST"
+            novalidate
+            class="needs-validation"
+        >
+            <div class="mb-4">
                 <label for="rating" class="form-label">Rating</label>
                 <fieldset class="starability-slot">
                     <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked />
@@ -46,34 +169,40 @@
                     <label for="first-rate5">5 stars</label>
                 </fieldset>
             </div>
-            <div class="mb-3 mt-3">
+
+            <div class="mb-4">
                 <label for="comment" class="form-label">Comments</label>
-                <textarea name="review[comment]" id="comment" cols="30" rows="5" class="form-control" required></textarea>
-                <div class="invalid-feedback">
-                    Please add some comments for review
-                </div>
+                <textarea name="review[comment]" id="comment" rows="5" class="form-control review-textarea" required></textarea>
+                <div class="invalid-feedback">Please add some comments for review</div>
             </div>
-            <button class="btn btn-outline-dark">Submit</button>
+            <button class="submit-review-btn">Submit Review</button>
         </form>
         <% } %>
         <br>
-        <p><b>All reviews</b></p>
-        <div class="row">
-            <% for(review of listing.reviews) { %>
-                <div class="card col-md-5 col-11 ms-3 mb-3 p-3">
-                    <div class="card-body">
-                        <h5 class="card-title mb-2"><%= review.author.username %></h5>
-                        <p class="starability-result" data-rating="<%= review.rating %>"></p>
-                        <p class="card-text mb-1"><%= review.comment %></p>
-                    </div>
-                    <form class="mb-2" method="post" action="/listings/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
-                        <button class="btn btn-sm btn-dark">Delete</button>
-                    </form>
-                </div>    
-            <% } %>
 
+        <!-- ALL REVIEWS -->
+        <div class="reviews-container">
+            <h3 class="all-reviews-heading">All Reviews</h3>
+            <div class="row">
+                <% for(review of listing.reviews) { %>
+                <div class="col-md-6 mb-4">
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-user">
+                                <i class="fa-solid fa-user-circle"></i>
+                                <span><%= review.author.username %></span>
+                            </div>
+                            <p class="starability-result" data-rating="<%= review.rating %>"></p>
+                        </div>
+                        <p class="review-comment"><%= review.comment %></p>
+                        <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                            <button class="review-delete-btn">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                <% } %>
+            </div>
         </div>
     </div>
+</div>
 </body>
-
-

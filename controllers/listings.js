@@ -1,4 +1,5 @@
 const Listing = require("../models/listing");
+const Booking = require("../models/booking");
 
 module.exports.index = async (req, res) => {
     let allListings = await Listing.find({});
@@ -23,7 +24,11 @@ module.exports.showListing = async (req, res) => {
         return res.redirect("/listings");
     }
 
-    res.render("listings/show.ejs", { listing });
+    const bookings = await Booking.find({
+        listing: id
+    });
+
+    res.render("listings/show.ejs", {listing, bookings, razorpayKey: process.env.RAZORPAY_KEY_ID});
 };
 
 module.exports.createListing = async (req, res) => {
@@ -87,4 +92,60 @@ module.exports.destroyListing = async (req, res) => {
 
     req.flash("success", "Listing deleted!");
     res.redirect("/listings");
+};
+
+
+module.exports.searchListing = async(req, res) => {
+     const { q } = req.query;
+    const listings = await Listing.find({
+        $or: [
+            {
+                title: {
+                    $regex: q,
+                    $options: "i"
+                }
+            },
+            {
+                location: {
+                    $regex: q,
+                    $options: "i"
+                }
+            }
+        ]
+    });
+
+    // If exactly one match, open it directly
+    if (listings.length === 1) {
+        return res.redirect(`/listings/${listings[0]._id}`);
+    }
+
+    res.render("listings/searchResults", {listings,q});
+}
+
+
+module.exports.trendingProperties = async (req, res) => {
+    const trending = await Booking.aggregate([
+        {
+            $group: {
+                _id: "$listing",
+                totalBookings: { $sum: 1 }
+            }
+        },
+        {
+            $sort: {
+                totalBookings: -1
+            }
+        },
+        {
+            $limit: 6
+        }
+    ]);
+
+    const listingIds = trending.map(item => item._id);
+
+    const listings = await Listing.find({
+        _id: { $in: listingIds }
+    });
+
+    res.render("listings/trending.ejs", { listings });
 };

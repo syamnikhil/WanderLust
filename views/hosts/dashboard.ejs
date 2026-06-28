@@ -1,0 +1,49 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+
+    <h1>
+        Host Dashboard
+    </h1>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h4>
+                    Total Properties
+                </h4>
+
+                <h2>
+                    <%= properties.length %>
+                </h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h4>
+                    Total Bookings
+                </h4>
+
+                <h2>
+                    <%= bookings.length %>
+                </h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h4>
+                    Revenue
+                </h4>
+
+                <h2>
+                    ₹<%= revenue.toLocaleString("en-IN") %>
+                </h2>
+            </div>
+        </div>
+
+    </div>
+
+</div>

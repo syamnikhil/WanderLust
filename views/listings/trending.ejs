@@ -1,0 +1,22 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+    <h1 class="mb-4">🔥 Trending Properties</h1>
+
+    <div class="row">
+        <% listings.forEach(listing => { %>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <img src="<%= listing.image.url %>" class="card-img-top" style="height:250px; object-fit:cover;">
+                    <div class="card-body">
+                        <h5><%= listing.title %></h5>
+                        <p><%= listing.location %></p>
+                        <h5 class="text-danger">₹<%= listing.price.toLocaleString("en-IN") %></h5>
+                        <a href="/listings/<%= listing._id %>" class="btn btn-dark">View Property</a>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+
+</div>

@@ -1,4 +1,5 @@
 const User = require("../models/user");
+const Listing = require("../models/listing");
 
 module.exports.renderSignupForm = (req, res) => {
     res.render("users/signup.ejs");
@@ -45,3 +46,28 @@ module.exports.logout = (req, res, next) => {
         res.redirect("/listings");
     });
 };
+
+module.exports.deleteUser = async (req, res, next) => {
+    const userListings = await Listing.find({
+        owner: req.user._id
+    });
+
+    if(userListings.length > 0) {
+        req.flash("error", "You cannot delete your account while listings exist");
+        return res.redirect("/listings");
+    }
+
+    await User.findByIdAndDelete(req.user._id);
+
+    req.logout((err) => {
+        if(err) {
+            return next(err);
+        }
+        req.flash(
+            "success",
+            "Account deleted successfully"
+        );
+        res.redirect("/signup");
+    });
+};
+

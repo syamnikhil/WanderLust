@@ -33,10 +33,17 @@
     <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
       <div class="navbar-nav">
         <a class="nav-link" href="/listings">Explore</a>
+        <a class="nav-link" href="/trip-planner">
+          <i class="fa-solid fa-route"></i>
+          Trip Planner
+        </a>
+        <a class="nav-link" href="/listings/trending">
+          🔥 Trending
+        </a>
       </div>
       <div class="navbar-nav ms-auto">
-        <form class="d-flex" role="search">
-          <input class="form-control me-2 search-inp" type="search" placeholder="Search Destination" aria-label="Search"/>
+        <form class="d-flex" role="search" action="/listings/search" method="get">
+          <input class="form-control me-2 search-inp" type="search" name="q" placeholder="Search Destination" aria-label="Search" required/>
           <button class="btn search-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
         </form>
       </div>
@@ -48,6 +55,12 @@
         <% } %>
         <% if(currUser) { %>
           <a class="nav-link" href="/logout"><b>Log out</b></a>
+          <form action="/delete?_method=delete" method="post" style="display:inline;">
+            <button class="nav-link border-0 bg-transparent" onclick="return confirm('Are you sure you want to delete your acccout?')">
+              <b>Delete Account</b>
+            </button>
+          </form>
+          <a class="nav-link" href="/hosts/dashboard">Host Dashboard</a>
         <% } %>
       </div>
     </div>

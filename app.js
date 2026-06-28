@@ -2,7 +2,7 @@ if(process.env.NODE_ENV != "production") {
     require("dotenv").config();
 }
 console.log("Loaded SECRET =", process.env.SECRET);
-console.log("Loaded DB URL =", process.env.ATLASDB_URL);3
+console.log("Loaded DB URL =", process.env.ATLASDB_URL);
 
 const express = require("express");
 const app = express();
@@ -21,6 +21,10 @@ const User = require("./models/user");
 const listingRouter = require("./routes/listing");
 const reviewRouter = require("./routes/review");
 const userRouter = require("./routes/user");
+const bookingRouter = require("./routes/booking");
+const plannerRouter = require("./routes/planner");
+const hostRouter = require("./routes/host");
+const paymentRouter = require("./routes/payment");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -39,6 +43,7 @@ main()
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));  
 app.use(express.urlencoded({extended:true}));  
+app.use(express.json());
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
@@ -85,13 +90,17 @@ app.use((req, res, next) => {
     next(); 
 })
 
-// app.get("/", (req, res)=> {
-//     res.send("Hi i'm root");
-// });
-
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
+app.use("/", bookingRouter);
+app.use("/", plannerRouter);
+app.use("/", hostRouter);
+app.use("/", paymentRouter);
+
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
 
 // Catch-all for undefined routes
 app.use((req, res, next) => {

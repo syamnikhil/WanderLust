@@ -1,0 +1,22 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5">
+    <h2 class="planner-heading mb-4">Recommended Properties</h2>
+
+    <div class="row g-4">
+        <% listings.forEach(listing => { %>
+            <div class="col-lg-6">
+                <div class="planner-card">
+                    <img src="<%= listing.image.url %>" alt="<%= listing.title %>" class="planner-img">
+                    <div class="planner-content">
+                        <h4 class="planner-title"><%= listing.title %></h4>
+                        <p class="planner-location">📍 <%= listing.location %></p>
+                        <p class="planner-price">₹<%= listing.price.toLocaleString("en-IN") %>/night</p>
+                        <a href="/listings/<%= listing._id %>" class="planner-btn">View Property</a>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+
+</div>

@@ -113,3 +113,367 @@ body {
     padding-right: 0;
     padding-left: 0;
 }
+
+/* MODERN SHOW PAGE */
+
+.show-page {
+    background-color: white;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+}
+
+/* MAIN CARD */
+
+.listing-container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid #f1f1f1;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+
+/* IMAGE */
+
+.image-section {
+    width: 100%;
+    height: 320px;
+    overflow: hidden;
+}
+
+.listing-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: 0.4s ease;
+}
+
+.listing-image:hover {
+    transform: scale(1.03);
+}
+
+/* CONTENT */
+
+.content-section {
+    padding: 1.5rem;
+}
+
+/* TITLE */
+
+.listing-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #222;
+}
+
+/* OWNER */
+
+.owner-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #f7f7f7;
+    padding: 0.45rem 1rem;
+    border-radius: 40px;
+    margin-bottom: 1.2rem;
+    font-size: 0.9rem;
+}
+
+.owner-box span {
+    font-weight: 600;
+}
+
+/* PRICE */
+
+.price-box {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #fe424d;
+    margin-bottom: 1rem;
+}
+
+/* DESCRIPTION */
+
+.listing-description {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #555;
+    margin-bottom: 1.5rem;
+}
+
+/* LOCATION */
+
+.location-box {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+    color: #444;
+    margin-bottom: 1.5rem;
+}
+
+/* BUTTONS */
+
+.action-buttons {
+    display: flex;
+    gap: 0.8rem;
+}
+
+.edit-btn,
+.delete-btn,
+.submit-review-btn,
+.review-delete-btn {
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.edit-btn {
+    background: #222;
+    color: white;
+    text-decoration: none;
+}
+
+.edit-btn:hover {
+    background: black;
+}
+
+.delete-btn {
+    background: #fe424d;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #e63946;
+}
+
+/* REVIEW SECTION */
+
+.review-section {
+    max-width: 900px;
+    margin: 2rem auto 0 auto;
+    background: white;
+    border-radius: 22px;
+    padding: 1.5rem;
+    border: 1px solid #f1f1f1;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+
+/* HEADINGS */
+
+.review-heading,
+.all-reviews-heading {
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+    font-weight: 700;
+}
+
+/* TEXTAREA */
+
+.review-textarea {
+    border-radius: 14px;
+}
+
+/* REVIEW SUBMIT */
+
+.submit-review-btn {
+    background: #222;
+    color: white;
+}
+
+.submit-review-btn:hover {
+    background: black;
+}
+
+/* REVIEW CARD */
+
+.review-card {
+    background: #fafafa;
+    border-radius: 18px;
+    padding: 1.2rem;
+    height: 100%;
+    border: 1px solid #f3f3f3;
+}
+
+/* REVIEW HEADER */
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* REVIEW USER */
+
+.review-user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* REVIEW COMMENT */
+
+.review-comment {
+    margin: 0.9rem 0;
+    color: #555;
+    line-height: 1.6;
+    font-size: 0.92rem;
+}
+
+/* REVIEW DELETE */
+
+.review-delete-btn {
+    background: #fe424d;
+    color: white;
+    padding: 0.5rem 1.1rem;
+}
+
+.review-delete-btn:hover {
+    background: #e63946;
+}
+
+.booking-box {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border-radius: 18px;
+    border: 1px solid #ececec;
+    background: #fafafa;
+}
+
+.booking-box h3 {
+    margin-bottom: 1rem;
+    font-size: 1.4rem;
+}
+
+.booking-input {
+    margin-bottom: 1rem;
+}
+
+.booking-input label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.booking-input input {
+    width: 100%;
+    padding: 0.8rem;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+}
+
+.book-btn {
+    width: 100%;
+    padding: 0.9rem;
+    border: none;
+    border-radius: 14px;
+    background: #fe424d;
+    color: white;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    transition: 0.3s ease;
+}
+
+.book-btn:hover {
+    background: #e63946;
+}
+
+/* SMART TRIP PLANNER RESULTS */
+
+.planner-heading {
+    font-weight: 700;
+    color: #222;
+}
+
+.planner-card {
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid #ececec;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.planner-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+}
+
+.planner-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.planner-content {
+    padding: 1rem;
+}
+
+.planner-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.planner-location {
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+.planner-price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fe424d;
+    margin-bottom: 1rem;
+}
+
+.planner-btn {
+    display: inline-block;
+    padding: 0.7rem 1.3rem;
+    background: #222;
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.planner-btn:hover {
+    background: black;
+    color: white;
+}
+
+.planner-card {
+    max-width: 400px;
+    margin: auto;
+}
+
+/* Available dates */
+.available-day {
+    background-color: #22c55e !important;
+    color: white !important;
+    border-radius: 50%;
+}
+
+/* Booked dates */
+.booked-day {
+    background-color: #ef4444 !important;
+    color: white !important;
+    border-radius: 50%;
+}
+
+/* Hover effect */
+.available-day:hover {
+    background-color: #16a34a !important;
+}
+
+.booked-day:hover {
+    background-color: #dc2626 !important;
+}
